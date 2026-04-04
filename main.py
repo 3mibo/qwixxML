@@ -1,12 +1,13 @@
 from qwixx.game import Game
 from qwixx.player import Player
-from qwixx.players import HumanPlayer, RandomPlayer
+from qwixx.players import CarefulPlayer, HumanPlayer, RandomPlayer
 
 # Registry of available player types.
 # To add a new AI, just add an entry here — no other changes needed.
 PLAYER_TYPES: dict[str, tuple[str, type[Player]]] = {
-    "h": ("Human",     HumanPlayer),
-    "r": ("Random AI", RandomPlayer),
+    "h": ("Human",      HumanPlayer),
+    "r": ("Random AI",  RandomPlayer),
+    "c": ("Careful AI", CarefulPlayer),
 }
 
 
