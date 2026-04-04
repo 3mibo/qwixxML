@@ -1,0 +1,10 @@
+{
+  "action1_input_dim": 62,
+  "action2_input_dim": 78,
+  "action1_classes": 5,
+  "action2_classes": 9,
+  "hidden_dim": 256,
+  "teacher": "Careful-2",
+  "n_training_games": 5000,
+  "epochs": 60
+}

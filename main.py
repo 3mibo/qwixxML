@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Callable
 
 from qwixx.game import Game
@@ -15,6 +16,16 @@ PLAYER_TYPES: dict[str, tuple[str, Callable[[str], Player]]] = {
     "c3": ("Careful-3",  lambda name: CarefulPlayer(name, max_skip=3)),
     "c4": ("Careful-4",  lambda name: CarefulPlayer(name, max_skip=4)),
 }
+
+# Conditionally add Imitation AI once the model has been trained.
+# Run  venv/bin/python train_imitation.py  to generate it.
+_IMITATION_DIR = Path("models/imitation")
+if (_IMITATION_DIR / "action1.pt").exists():
+    from qwixx.ml.imitation_player import ImitationPlayer
+    PLAYER_TYPES["il"] = (
+        "Imitation AI",
+        lambda name: ImitationPlayer(name, model_dir=_IMITATION_DIR),
+    )
 
 
 def _pick_player_type(player_number: int, name: str) -> tuple[Player, str]:

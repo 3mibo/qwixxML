@@ -11,6 +11,8 @@ import sys
 from dataclasses import dataclass, field
 from typing import Callable
 
+from pathlib import Path
+
 from qwixx.constants import Color
 from qwixx.game import Game
 from qwixx.game_state import GameState
@@ -25,6 +27,16 @@ AGENT_TYPES: dict[str, tuple[str, Callable[[str], Player]]] = {
     "c3": ("Careful-3",  lambda name: CarefulPlayer(name, max_skip=3)),
     "c4": ("Careful-4",  lambda name: CarefulPlayer(name, max_skip=4)),
 }
+
+# Conditionally register the Imitation AI — only if the model has been trained.
+# Run  venv/bin/python train_imitation.py  to generate it.
+_IMITATION_DIR = Path("models/imitation")
+if (_IMITATION_DIR / "action1.pt").exists():
+    from qwixx.ml.imitation_player import ImitationPlayer
+    AGENT_TYPES["il"] = (
+        "Imitation AI",
+        lambda name: ImitationPlayer(name, model_dir=_IMITATION_DIR),
+    )
 
 
 # ── Per-agent statistics accumulator ──────────────────────────────────────
