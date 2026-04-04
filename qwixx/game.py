@@ -14,7 +14,7 @@ class Game:
     Players are never given write access to ScoreSheet objects.
     """
 
-    def __init__(self, players: list[Player]) -> None:
+    def __init__(self, players: list[Player], verbose: bool = True) -> None:
         if not (2 <= len(players) <= 5):
             raise ValueError("Qwixx requires 2-5 players.")
         names = [p.name for p in players]
@@ -22,6 +22,7 @@ class Game:
             raise ValueError("Player names must be unique.")
 
         self.players = players
+        self.verbose = verbose
         self.sheets: dict[str, ScoreSheet] = {
             p.name: ScoreSheet(player_name=p.name) for p in players
         }
@@ -34,13 +35,16 @@ class Game:
     # Public entry point
     # ------------------------------------------------------------------
 
-    def run(self) -> None:
+    def run(self) -> GameState:
+        """Run the game to completion and return the final GameState."""
         while not self._game_over_flag:
             self._play_turn()
         state = self._build_state(None)
         for player in self.players:
             player.notify_game_end(state)
-        render_final_scores(state)
+        if self.verbose:
+            render_final_scores(state)
+        return state
 
     # ------------------------------------------------------------------
     # Turn lifecycle
@@ -55,7 +59,8 @@ class Game:
         roll = roll_dice(active_colors)
 
         state = self._build_state(roll)
-        render_game_state(state)
+        if self.verbose:
+            render_game_state(state)
 
         for player in self.players:
             player.notify_turn_start(state)
@@ -127,10 +132,12 @@ class Game:
         # ---- Penalty if active player took no action ----
         if not active_marked_action1 and not active_marked_action2:
             self.sheets[active_player.name].add_penalty()
-            print(f"\n  {active_player.name} takes a Fehlwurf! "
-                  f"({self.sheets[active_player.name].penalties}/{MAX_PENALTIES})")
+            if self.verbose:
+                print(f"\n  {active_player.name} takes a Fehlwurf! "
+                      f"({self.sheets[active_player.name].penalties}/{MAX_PENALTIES})")
             if self.sheets[active_player.name].penalties >= MAX_PENALTIES:
-                print(f"\n  {active_player.name} has reached {MAX_PENALTIES} penalties — game over!")
+                if self.verbose:
+                    print(f"\n  {active_player.name} has reached {MAX_PENALTIES} penalties — game over!")
                 self._game_over_flag = True
 
         self.active_index = (self.active_index + 1) % len(self.players)
@@ -144,10 +151,12 @@ class Game:
         if color in self.closed_rows:
             return
         self.closed_rows.add(color)
-        from .display import _color_str
-        print(f"\n  {_color_str(color.value.upper(), color)} row is now CLOSED for all players!")
+        if self.verbose:
+            from .display import _color_str
+            print(f"\n  {_color_str(color.value.upper(), color)} row is now CLOSED for all players!")
         if len(self.closed_rows) >= GAME_END_CLOSED_ROWS:
-            print(f"\n  {len(self.closed_rows)} rows are closed — game over!")
+            if self.verbose:
+                print(f"\n  {len(self.closed_rows)} rows are closed — game over!")
             self._game_over_flag = True
 
     # ------------------------------------------------------------------

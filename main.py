@@ -1,27 +1,33 @@
+from typing import Callable
+
 from qwixx.game import Game
 from qwixx.player import Player
 from qwixx.players import CarefulPlayer, HumanPlayer, RandomPlayer
 
 # Registry of available player types.
-# To add a new AI, just add an entry here — no other changes needed.
-PLAYER_TYPES: dict[str, tuple[str, type[Player]]] = {
-    "h": ("Human",      HumanPlayer),
-    "r": ("Random AI",  RandomPlayer),
-    "c": ("Careful AI", CarefulPlayer),
+# Each entry maps a key → (display label, factory: name -> Player).
+# To add a new AI, add one line here — nothing else needs changing.
+PLAYER_TYPES: dict[str, tuple[str, Callable[[str], Player]]] = {
+    "h":  ("Human",      lambda name: HumanPlayer(name)),
+    "r":  ("Random AI",  lambda name: RandomPlayer(name)),
+    "c1": ("Careful-1",  lambda name: CarefulPlayer(name, max_skip=1)),
+    "c2": ("Careful-2",  lambda name: CarefulPlayer(name, max_skip=2)),
+    "c3": ("Careful-3",  lambda name: CarefulPlayer(name, max_skip=3)),
+    "c4": ("Careful-4",  lambda name: CarefulPlayer(name, max_skip=4)),
 }
 
 
-def _pick_player_type(player_number: int, name: str) -> Player:
-    """Prompt the user to choose a type for this player slot."""
-    options = "  /  ".join(
-        f"[{key}] {label}" for key, (label, _) in PLAYER_TYPES.items()
-    )
+def _pick_player_type(player_number: int, name: str) -> tuple[Player, str]:
+    """Prompt the user to choose a type. Returns (player, label)."""
+    print(f"  Player {player_number} type (default: h):")
+    for key, (label, _) in PLAYER_TYPES.items():
+        print(f"    [{key}]  {label}")
     while True:
-        print(f"  Player {player_number} type  ({options})  [default: h]: ", end="", flush=True)
+        print("  Your choice: ", end="", flush=True)
         raw = input().strip().lower() or "h"
         if raw in PLAYER_TYPES:
-            label, cls = PLAYER_TYPES[raw]
-            return cls(name)
+            label, factory = PLAYER_TYPES[raw]
+            return factory(name), label
         print(f"  Unknown type '{raw}'. Please choose from: {', '.join(PLAYER_TYPES)}")
 
 
@@ -59,9 +65,8 @@ def setup() -> Game:
                 break
 
         # Type
-        player = _pick_player_type(i + 1, name)
+        player, label = _pick_player_type(i + 1, name)
         players.append(player)
-        label = PLAYER_TYPES[[k for k, (_, cls) in PLAYER_TYPES.items() if isinstance(player, cls)][0]][0]
         print(f"  ✓ {name} added as {label}")
 
     print()
