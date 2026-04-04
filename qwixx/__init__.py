@@ -1,8 +1,8 @@
 from .constants import Color
 from .game import Game
 from .game_state import GameState
-from .human_player import HumanPlayer
 from .player import Player
+from .players import HumanPlayer, RandomPlayer
 from .score_sheet import ScoreSheet
 
 __all__ = [
@@ -11,5 +11,6 @@ __all__ = [
     "GameState",
     "HumanPlayer",
     "Player",
+    "RandomPlayer",
     "ScoreSheet",
 ]

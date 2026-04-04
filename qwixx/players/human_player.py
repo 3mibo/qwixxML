@@ -1,8 +1,8 @@
 from typing import Optional
 
-from .constants import Color
-from .game_state import GameState
-from .player import Player
+from ..constants import Color
+from ..game_state import GameState
+from ..player import Player
 
 
 class HumanPlayer(Player):
